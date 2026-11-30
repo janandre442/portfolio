@@ -99,7 +99,8 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:800}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px;margin-bottom:36px}
 
 /* scroll reveal (only when JS runs and motion is allowed) */
-.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.js .reveal.tilt{transform:perspective(900px) translateY(46px) rotateX(12deg) scale(.97);transform-origin:50% 100%}
 .js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -141,16 +142,23 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:800}
 /* 3D stage */
 #stage{grid-area:stage;position:relative;height:clamp(340px,44vw,560px);border-radius:28px;outline-offset:6px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage.dragging{cursor:grabbing}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
-#stage.ready canvas{opacity:1}
 #stage .fallback{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .6s}
 #stage .fallback svg{width:min(88%,460px);height:auto}
 #stage.ready .fallback{opacity:0;pointer-events:none}
 #stage.static{cursor:default}
-#stage.static canvas{display:none}
 .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
 #stage.ready .hint{opacity:1}
 #stage.ready.touched .hint{opacity:0}
+
+.bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.bg3d.on{opacity:1}
+main,footer{position:relative;z-index:1}
+
+/* the dive statement between hero and projects */
+.dive{min-height:175vh;display:grid;align-items:end;justify-items:center;text-align:center;padding:0 0 22vh}
+.dive h2{font-size:clamp(34px,6.4vw,82px);max-width:15ch;margin:0 auto;text-shadow:0 2px 28px var(--bg),0 0 2px var(--bg)}
+.dive h2 em{font-style:normal;color:var(--accent)}
+.dive p{margin-top:18px;color:var(--mute);font-size:17px}
 
 /* ============ PROJECTS ============ */
 .filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -293,6 +301,67 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
 .mecard b{display:block;font:700 17px/1.3 var(--head)}
 .mecard span{font-size:14px;color:var(--mute)}
 
+/* ============ SCROLL ANIMATIONS ============ */
+/* words rise up one by one */
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
+.js .split .w>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.75,.15,1);transition-delay:calc(var(--i)*60ms + var(--d,0ms))}
+.js .split.in .w>span{transform:none}
+/* chips pop in after their card */
+.js .reveal .chip{opacity:0;transform:translateY(8px) scale(.9);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*40ms + var(--d,0ms) + 260ms)}
+.js .reveal.in .chip{opacity:1;transform:none}
+/* featured screenshot wipes in */
+.js .pc.feat .thumb img{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1) .25s}
+.js .pc.feat.in .thumb img{clip-path:inset(0 0 0 0)}
+/* timeline draws itself while scrolling */
+.js .tl::before{transform-origin:top;transform:scaleY(var(--tl,0))}
+/* section dot pings when it appears */
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.head.in .kicker::before{animation:ping 1.1s .3s 2}
+/* background drifts slower than the page */
+body::before{inset:-15% 0;transform:translate3d(0,calc(var(--sy,0) * -0.06px),0)}
+
+/* circuit progress rail (wide screens) */
+.rail{position:fixed;left:max(14px,calc(50vw - 640px));top:50%;transform:translateY(-50%);height:min(58vh,500px);width:24px;z-index:40;display:none}
+.rail::before,.rail .fill{content:"";position:absolute;left:11px;top:0;width:2px;border-radius:2px}
+.rail::before{bottom:0;background:var(--line)}
+.rail .fill{height:calc(var(--p,0) * 100%);background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.rail button{position:absolute;left:5px;width:14px;height:14px;margin-top:-7px;padding:0;border:2px solid var(--accent);background:var(--bg);transform:rotate(45deg);border-radius:3px;cursor:pointer;transition:background .3s,box-shadow .3s}
+.rail button.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.rail button span{position:absolute;left:22px;top:50%;transform:rotate(-45deg) translate(6px,-14px);transform-origin:left;white-space:nowrap;font:600 12px/1 var(--body);color:var(--ink);background:var(--glass-2);border:1px solid var(--line);padding:6px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.rail button:hover span,.rail button:focus-visible span{opacity:1}
+@media (min-width:1240px){.rail{display:block}}
+
+/* ============ CIRCUIT CURSOR (mouse only) ============ */
+html.cursor-on,html.cursor-on *{cursor:none!important}
+html.cursor-on input,html.cursor-on textarea,html.cursor-on #tcmd{cursor:text!important}
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9997}
+#cur{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none;z-index:9999;opacity:0;transition:opacity .2s}
+#cur svg{display:block;width:100%;height:100%;transform:rotate(var(--r,0deg)) scale(var(--sc,1));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#cur.small{--sc:.55}
+#cur.press{--sc:.8}
+#cur.small.press{--sc:.4}
+#frame{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9998;opacity:0;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#frame.on{opacity:1}
+#frame b{position:absolute;width:12px;height:12px;border:2px solid var(--accent)}
+#frame b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:5px}
+#frame b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:5px}
+#frame b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:5px}
+#frame b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:5px}
+#dragtag{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;font:600 12px/1 var(--body);padding:7px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);white-space:nowrap;opacity:0;transform:translate3d(-200px,-200px,0) scale(.8);transition:opacity .2s}
+#dragtag.on{opacity:1}
+html.cursor-on #cur.show{opacity:1}
+#cur.text{opacity:0!important}
+html.cursor-on #stage .hint{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .js .split .w>span,.js .reveal .chip{transform:none;opacity:1;transition:none}
+  .js .pc.feat .thumb img{clip-path:none;transition:none}
+  .js .tl::before{transform:none}
+  .head.in .kicker::before{animation:none}
+  body::before{transform:none}
+}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:900px){
   .hgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "bot"}
@@ -317,6 +386,7 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
 </style>
 </head>
 <body>
+<canvas id="gl" class="bg3d" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
@@ -344,11 +414,10 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
         <img src="assets/andre.webp" alt="Photo of Jan Andre T. Babilonia" width="64" height="64" fetchpriority="high" onerror="this.outerHTML='&lt;span class=&quot;ph&quot;&gt;JA&lt;/span&gt;'">
         <div><b>Jan Andre T. Babilonia</b><span><i></i>Open to remote roles · GMT+8</span></div>
       </div>
-      <h1>Web apps built right, computers <em>kept running.</em></h1>
+      <h1 class="split" id="hh">Web apps built right, computers <em>kept running.</em></h1>
     </div>
 
     <div id="stage" tabindex="0" aria-label="Interactive 3D computer chip. Drag, or use the arrow keys, to rotate it.">
-      <canvas id="gl" aria-hidden="true"></canvas>
       <!-- Static fallback: shown before 3D loads, on low-end phones, and with reduced motion -->
       <div class="fallback" aria-hidden="true">
         <svg viewBox="0 0 420 380">
@@ -375,14 +444,18 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
       <div class="ctas"><a class="btn pri" href="#contact">Hire me</a><a class="btn ghost" href="#projects">View projects</a></div>
       <div class="hstats">
         <div class="glass"><b>NC II</b><span>TESDA certified</span></div>
-        <div class="glass"><b>15</b><span>Tools I use</span></div>
-        <div class="glass"><b>1</b><span>Live client site</span></div>
+        <div class="glass"><b data-count="15">15</b><span>Tools I use</span></div>
+        <div class="glass"><b data-count="1">1</b><span>Live client site</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ PROJECTS ============ -->
+<section class="dive" id="dive" aria-label="Intro">
+  <div class="wrap"><h2>Every web app runs on hardware. <em>I take care of both.</em></h2><p class="reveal">Here's what I've built so far.</p></div>
+</section>
+
 <section class="sec" id="projects">
   <div class="wrap">
     <div class="head reveal">
@@ -521,6 +594,12 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
   </div>
 </footer>
 
+<nav class="rail" id="rail" aria-label="Page progress"><div class="fill"></div></nav>
+<canvas id="trail" aria-hidden="true"></canvas>
+<div id="frame" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+<div id="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="5.5" width="13" height="13" rx="2.8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx="1" fill="var(--accent)"/></svg></div>
+<div id="dragtag" aria-hidden="true">Drag to spin</div>
+
 <!-- ================= SITE SCRIPT (no 3D here) ================= -->
 <script>
 /* ---------- EDIT ME: your details ---------- */
@@ -608,8 +687,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
   if(!id||!document.getElementById(id))return;e.preventDefault();goTo(id);if(id!=='main')history.replaceState(null,'','#'+id)});
 
 /* ---- scroll reveal ---- */
-const revObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});
-const watch=()=>$$('.reveal:not(.in)').forEach(el=>revObs.observe(el));
+const revObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}}),{rootMargin:'0px 0px 12% 0px',threshold:0});
+const watch=()=>$$('.reveal:not(.in),.split:not(.in)').forEach(el=>{if(el.id!=='hh')revObs.observe(el)});
 
 /* ---- active nav link ---- */
 const navLinks=$$('.links a');
@@ -633,11 +712,11 @@ const fl=$('#filters');
 const cnt=k=>k==='all'?SHOWN.length:SHOWN.filter(p=>p.cat===k).length;
 fl.innerHTML=Object.entries(CATS).filter(([k])=>cnt(k)>0).map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${k==='all'}">${v}<i>${cnt(k)}</i></button>`).join('');
 fl.hidden=Object.keys(CATS).filter(k=>k!=='all'&&cnt(k)>0).length<2;   // no filters needed for a single category
-const card=p=>{const safe=/^https?:\/\//.test(p.link||'')?p.link:'';
+const card=(p,n=0)=>{const safe=/^https?:\/\//.test(p.link||'')?p.link:'';
   const media=p.img?`<img src="${esc(p.img)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" decoding="async">`:thumb(p.cat);
   const tag=p.sample?'<span class="badge">Sample</span>':p.client?'<span class="badge client">Client project</span>':'';
   const bg=/^#[0-9a-f]{3,8}$/i.test(p.bg||'')?` style="background:${p.bg}"`:'';
-  return `<article class="pc glass reveal${p.featured?' feat':''}"><div class="thumb"${bg}>${media}${tag}</div><div class="pb"><p class="tag">${esc(CATS[p.cat]||p.cat)}${p.client?' · Live for a real client':''}</p><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="chips">${p.tech.map(t=>`<span class="chip">${badge(t)}${esc(t)}</span>`).join('')}</div>${safe?`<div class="plinks"><a class="btn pri" href="${esc(safe)}" target="_blank" rel="noopener">Visit live site ↗</a></div>`:''}</div></article>`};
+  return `<article class="pc glass reveal tilt${p.featured?' feat':''}" style="--d:${n%3*110}ms"><div class="thumb"${bg}>${media}${tag}</div><div class="pb"><p class="tag">${esc(CATS[p.cat]||p.cat)}${p.client?' · Live for a real client':''}</p><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="chips">${p.tech.map((t,i)=>`<span class="chip" style="--i:${i}">${badge(t)}${esc(t)}</span>`).join('')}</div>${safe?`<div class="plinks"><a class="btn pri" href="${esc(safe)}" target="_blank" rel="noopener">Visit live site ↗</a></div>`:''}</div></article>`};
 const drawProjects=()=>{const list=SHOWN.filter(p=>cat==='all'||p.cat===cat);
   $('#pgrid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">No projects in this category yet.</p>';
   const samples=SHOWN.filter(p=>p.sample).length;
@@ -648,14 +727,14 @@ fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 drawProjects();
 
 /* ---- experience, stack, competencies, clients ---- */
-$('#tl').innerHTML=EXPERIENCE.map(x=>`<li class="glass reveal"><div class="tlh"><h3>${esc(x.title)}</h3><time>${esc(x.when)}</time></div><p class="org">${esc(x.org)}</p><p>${esc(x.desc)}</p></li>`).join('');
-$('#sgrid').innerHTML=STACK.map(g=>`<div class="sg glass reveal"><div class="sgh"><h3>${esc(g.name)}</h3><span>${g.items.length} skills</span></div><p class="lvl">${esc(g.level)}</p><div class="chips">${g.items.map(i=>`<span class="chip">${badge(i)}${esc(i)}</span>`).join('')}</div></div>`).join('');
-$('#comp').innerHTML=COMPETENCIES.map(c=>`<div class="cb glass reveal"><h4>${esc(c.h)}</h4><ul>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+$('#tl').innerHTML=EXPERIENCE.map((x,n)=>`<li class="glass reveal tilt" style="--d:${n*60}ms"><div class="tlh"><h3>${esc(x.title)}</h3><time>${esc(x.when)}</time></div><p class="org">${esc(x.org)}</p><p>${esc(x.desc)}</p></li>`).join('');
+$('#sgrid').innerHTML=STACK.map((g,n)=>`<div class="sg glass reveal tilt" style="--d:${n%2*120}ms"><div class="sgh"><h3>${esc(g.name)}</h3><span>${g.items.length} skills</span></div><p class="lvl">${esc(g.level)}</p><div class="chips">${g.items.map((i,j)=>`<span class="chip" style="--i:${j}">${badge(i)}${esc(i)}</span>`).join('')}</div></div>`).join('');
+$('#comp').innerHTML=COMPETENCIES.map((c,n)=>`<div class="cb glass reveal tilt" style="--d:${n*120}ms"><h4>${esc(c.h)}</h4><ul>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 let rays='';for(let i=0;i<20;i++)rays+=`<path d="M0 -29 L4 -21 L-4 -21z" fill="#e2552b" opacity=".45" transform="rotate(${i*18})"/>`;$('#rays').innerHTML=rays;
 let pads='';for(let s=0;s<4;s++)for(let i=0;i<11;i++){const o=-100+i*20;const r=[[o-4,-124,8,16],[118,o-4,16,8],[o-4,108,8,16],[-124,o-4,16,8]][s];pads+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="2"/>`}$('#fpads').innerHTML=pads;
 $('#clist').innerHTML=CLIENTS.length
   ?`<div class="clients">${CLIENTS.map(c=>{const inner=`<span class="lg">${esc(c.initials||c.name.slice(0,2))}</span><div><b>${esc(c.name)}</b><span>${esc(c.work||'')}</span></div>`;
-      return /^https?:\/\//.test(c.link||'')?`<a class="cl glass reveal" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>`:`<div class="cl glass reveal">${inner}</div>`}).join('')}</div>`
+      return /^https?:\/\//.test(c.link||'')?`<a class="cl glass reveal tilt" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>`:`<div class="cl glass reveal tilt">${inner}</div>`}).join('')}</div>`
   :`<div class="first glass reveal"><div><h3>Now taking my first clients</h3><p>I'm building my client list. If you need a website, a small web app, or help keeping your computers and network running, your business can be one of the first here.</p></div><a class="btn pri" href="#contact">Start a project</a></div>`;
 
 /* ---- contact info ---- */
@@ -756,18 +835,111 @@ $('#term').addEventListener('click',e=>{if(!e.target.closest('a'))cmdIn.focus({p
 $('#tq').innerHTML=['whoami','skills','projects','cert','contact','help'].map(c=>`<button type="button">${c}</button>`).join('');
 $('#tq').addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.textContent)});
 
+
+/* ================= SCROLL ANIMATIONS ================= */
+// split headings into words so they can rise in one by one
+const splitWords=el=>{
+  if(el.dataset.split)return;el.dataset.split='1';el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());
+  let i=0;const walk=(src,dst)=>{[...src.childNodes].forEach(c=>{
+    if(c.nodeType===3){c.textContent.split(/(\s+)/).forEach(part=>{if(!part)return;
+      if(/^\s+$/.test(part)){dst.appendChild(document.createTextNode(' '));return}
+      const w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
+      const s=document.createElement('span');s.textContent=part;s.style.setProperty('--i',i++);w.appendChild(s);dst.appendChild(w)})}
+    else if(c.nodeType===1){const k=c.cloneNode(false);dst.appendChild(k);walk(c,k)}})};
+  const tmp=document.createElement('div');walk(el,tmp);el.replaceChildren(...tmp.childNodes)};
+$$('main h2').forEach(h=>{h.classList.add('split');splitWords(h)});
+splitWords($('#hh'));
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('#hh').classList.add('in')));
+
+// hero numbers count up
+const countUp=el=>{const end=+el.dataset.count;if(reduce||!end){el.textContent=end;return}
+  const t0=performance.now(),dur=1100;const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};
+  el.textContent='0';requestAnimationFrame(step)};
+setTimeout(()=>$$('[data-count]').forEach(countUp),450);
+
+// circuit progress rail + timeline drawing + background drift (one scroll handler)
+const RAIL=[['top','Home'],['projects','Projects'],['experience','Experience'],['stack','Stack'],['certs','Certifications'],['clients','Clients'],['terminal','Terminal'],['contact','Contact']];
+const rail=$('#rail');
+rail.insertAdjacentHTML('beforeend',RAIL.map(([id,l],i)=>`<button type="button" data-id="${id}" style="top:${i/(RAIL.length-1)*100}%" aria-label="Go to ${l}"><span>${l}</span></button>`).join(''));
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(b.dataset.id)});
+const nodes=[...rail.querySelectorAll('button')],secs=RAIL.map(([id])=>document.getElementById(id));
+const tlEl=$('#tl');let ticking=false;
+const onScrollFx=()=>{ticking=false;const mid=innerHeight*.45;
+  // rail: which section is under the middle of the screen, and how far through it
+  const tops=secs.map(s=>s.getBoundingClientRect().top);let k=0;tops.forEach((t,i)=>{if(t<=mid)k=i});
+  const atEnd=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+  let f=0;if(k<tops.length-1){f=Math.min(1,Math.max(0,(mid-tops[k])/Math.max(1,tops[k+1]-tops[k])))}
+  const p=atEnd?1:(k+f)/(RAIL.length-1);rail.style.setProperty('--p',p.toFixed(4));
+  nodes.forEach((n,i)=>n.classList.toggle('on',i<=k||atEnd));
+  // timeline line grows as you scroll past it
+  if(!reduce){const r=tlEl.getBoundingClientRect();tlEl.style.setProperty('--tl',Math.min(1,Math.max(0,(innerHeight*.75-r.top)/r.height)).toFixed(3))}
+  if(!reduce)document.body.style.setProperty('--sy',Math.round(scrollY))};
+const reqFx=()=>{if(!ticking){ticking=true;requestAnimationFrame(onScrollFx)}};
+addEventListener('scroll',reqFx,{passive:true});addEventListener('resize',reqFx);onScrollFx();
+
+// terminal types "whoami" by itself the first time it scrolls into view
+const termObs=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;termObs.disconnect();if(reduce)return;
+  const word='whoami';let j=0;const typeNext=()=>{if(j<word.length){cmdIn.value+=word[j++];setTimeout(typeNext,90)}else{setTimeout(()=>{run(cmdIn.value);cmdIn.value=''},250)}};
+  setTimeout(typeNext,500)},{threshold:.6});
+termObs.observe($('#term'));
+
+/* ================= CIRCUIT CURSOR (mouse only) ================= */
+if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!reduce){
+  root.classList.add('cursor-on');
+  const cv=$('#trail'),g=cv.getContext('2d'),cur=$('#cur'),frame=$('#frame'),tag=$('#dragtag'),stage=$('#stage');
+  let W=0,H=0;const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+  let accent='#e2552b';const readAccent=()=>{accent=getComputedStyle(root).getPropertyValue('--accent').trim()||accent};readAccent();addEventListener('themechange',readAccent);
+  const GRID=14,LIFE=560,SPARK=420;let pts=[],sparks=[],mx=-99,my=-99,raf=0,mode='',rot=0,fEl=null,seen=false;
+  const snap=v=>Math.round(v/GRID)*GRID;
+  const push=(x,y)=>{const now=performance.now(),sx=snap(x),sy=snap(y),l=pts[pts.length-1];
+    if(l&&l.x===sx&&l.y===sy)return;
+    if(l&&l.x!==sx&&l.y!==sy){const c=Math.abs(sx-l.x)>=Math.abs(sy-l.y)?{x:sx,y:l.y}:{x:l.x,y:sy};pts.push({x:c.x,y:c.y,t:now,node:1})}
+    pts.push({x:sx,y:sy,t:now});if(pts.length>90)pts.splice(0,pts.length-90)};
+  const draw=()=>{const now=performance.now();g.clearRect(0,0,W,H);
+    pts=pts.filter(p=>now-p.t<LIFE);sparks=sparks.filter(s=>now-s.t<SPARK);
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle=accent;g.fillStyle=accent;
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],k=1-(now-b.t)/LIFE;if(k<=0)continue;
+      g.globalAlpha=k*.85;g.lineWidth=1+k*1.6;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+      if(b.node){g.beginPath();g.arc(b.x,b.y,1.5+k*1.8,0,7);g.fill()}}
+    if(pts.length&&mode!=='text'){const l=pts[pts.length-1];g.globalAlpha=.5;g.lineWidth=1.4;g.beginPath();g.moveTo(l.x,l.y);g.lineTo(mx,my);g.stroke()}
+    sparks.forEach(s=>{const p=(now-s.t)/SPARK,len=6+24*Math.min(1,p*1.8);g.globalAlpha=1-p;g.lineWidth=2;
+      g.beginPath();g.moveTo(s.x+s.dx*7,s.y+s.dy*7);const ex=s.x+s.dx*len,ey=s.y+s.dy*len;
+      if(s.bend){g.lineTo(ex,ey);g.lineTo(ex+s.dy*len*.35,ey+s.dx*len*.35)}else g.lineTo(ex,ey);g.stroke();
+      g.beginPath();g.arc(s.bend?ex+s.dy*len*.35:ex,s.bend?ey+s.dx*len*.35:ey,2.2,0,7);g.fill()});
+    g.globalAlpha=1;raf=(pts.length||sparks.length)?requestAnimationFrame(draw):0};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+  const placeFrame=()=>{if(!fEl)return;const r=fEl.getBoundingClientRect(),pd=7;
+    frame.style.transform=`translate3d(${r.left-pd}px,${r.top-pd}px,0)`;frame.style.width=r.width+pd*2+'px';frame.style.height=r.height+pd*2+'px'};
+  addEventListener('scroll',()=>{if(fEl)placeFrame()},{passive:true});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;
+    cur.style.transform=`translate3d(${mx}px,${my}px,0)`;tag.style.transform=`translate3d(${mx+18}px,${my+16}px,0)`;
+    if(!seen){seen=true;cur.classList.add('show')}
+    if(mode!=='text'){push(mx,my);kick()}},{passive:true});
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;cur.classList.add('press');rot+=90;cur.style.setProperty('--r',rot+'deg');
+    if(mode==='text')return;const now=performance.now();
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy],i)=>sparks.push({x:mx,y:my,dx,dy,t:now,bend:i%2===0}));kick()});
+  addEventListener('pointerup',()=>cur.classList.remove('press'));
+  const LINKS='a,button,[role=tab],select,label.f,.cl';
+  document.addEventListener('pointerover',e=>{const t=e.target;
+    const isText=!!t.closest('input:not([type=checkbox]):not([type=radio]),textarea');
+    const isDrag=!isText&&!!t.closest('#stage')&&!stage.classList.contains('static');
+    const link=(!isText&&!isDrag)?t.closest(LINKS):null;
+    mode=isText?'text':isDrag?'drag':link?'link':'';
+    cur.classList.toggle('text',isText);cur.classList.toggle('small',!!link);
+    tag.classList.toggle('on',isDrag&&!stage.classList.contains('touched'));
+    fEl=(link&&!link.closest('#rail'))?link:null;frame.classList.toggle('on',!!fEl);placeFrame()});
+  document.documentElement.addEventListener('mouseleave',()=>{cur.classList.remove('show');tag.classList.remove('on');frame.classList.remove('on');fEl=null;seen=false});
+}
+
 watch();
 })();
 </script>
 
-<!-- ================= 3D HERO (three.js, loaded lazily) ================= -->
+<!-- ================= 3D BACKGROUND (three.js, loaded lazily) =================
+     One fixed scene behind the whole page:
+     - the CPU chip sits in the hero (drag it to spin), then you scroll "into" it
+     - behind it, a circuit board that shifts with the mouse and lights up near the cursor -->
 <script type="module">
-/* Optional: use a .glb model instead of the code-built chip.
-   Put the file next to index.html (e.g. assets/model.glb), set MODEL_URL, and fill MODEL_CREDIT
-   with the author, title, source link and licence (CC BY requires this credit). */
-const MODEL_URL = '';
-const MODEL_CREDIT = ''; // e.g. '3D model "Retro PC" by Name (sketchfab.com/...), CC BY 4.0'
-
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -777,28 +949,24 @@ const saveData = !!(navigator.connection && navigator.connection.saveData);
 const smallScreen = matchMedia('(max-width: 600px)').matches;
 const lowEnd = saveData || mem <= 2 || cores <= 2 || (smallScreen && (cores <= 4 || mem <= 3));
 const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+const giveUp = err => { if (err) console.warn('3D background off, showing the static chip.', err); stage.classList.add('static'); canvas.remove(); };
 
-if (MODEL_CREDIT) { const c = document.getElementById('credit'); c.textContent = MODEL_CREDIT; c.hidden = false; }
-
-if (reduce || lowEnd || !hasGL) {
-  stage.classList.add('static');           // keep the static SVG chip
-} else {
-  const start = () => boot().catch(err => { console.warn('3D hero failed, showing static image.', err); stage.classList.add('static'); });
-  const lazy = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)) {
-      lazy.disconnect();
-      'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 150);
-    }
-  }, { rootMargin: '200px' });
-  lazy.observe(stage);
+if (reduce || lowEnd || !hasGL) giveUp();
+else {
+  const idle = cb => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200));
+  const go = () => idle(() => boot().catch(giveUp));            // load three.js only after the page itself is ready
+  document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }
 
 async function boot() {
   const THREE = await import('three');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+  const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));   // cap pixel ratio
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75));   // capped pixel ratio
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -807,151 +975,229 @@ async function boot() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   pmrem.dispose();
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0.3, 10);
-
+  const FOV = 32, CAM0 = 10, FZ = -7;                              // camera start distance, circuit board depth
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+  const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 0.6));
   const key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(4, 6, 5); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff7a4d, 1.1); rim.position.set(-5, -2, -4); scene.add(rim);
 
-  const rootG = new THREE.Group(); scene.add(rootG);
-  const chip = new THREE.Group(); rootG.add(chip);
-
-  // ---------- materials ----------
-  const mSub = new THREE.MeshStandardMaterial({ color: 0x1c2230, roughness: 0.55, metalness: 0.25 });
-  const mMetal = new THREE.MeshStandardMaterial({ color: 0xd8dbe1, roughness: 0.26, metalness: 1 });
-  const mGold = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.3, metalness: 1 });
-  const mAccent = new THREE.MeshStandardMaterial({ color: 0xe2552b, emissive: 0xe2552b, emissiveIntensity: 0.7, roughness: 0.4 });
-
+  /* ---------------- the chip ---------------- */
+  const rig = new THREE.Group(), chip = new THREE.Group(); rig.add(chip); scene.add(rig);
+  const M = o => new THREE.MeshStandardMaterial(o);
+  const mSub = M({ color: 0x1c2230, roughness: .55, metalness: .25 });
+  const mMetal = M({ color: 0xd8dbe1, roughness: .26, metalness: 1 });
+  const mGold = M({ color: 0xd9a441, roughness: .3, metalness: 1 });
+  const mAccent = M({ color: 0xe2552b, emissive: 0xe2552b, emissiveIntensity: .7, roughness: .4 });
   const rounded = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
     s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-  const slab = (w, r, d) => { const g = new THREE.ExtrudeGeometry(rounded(w, w, r), { depth: d, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 6 }); g.center(); g.rotateX(-Math.PI / 2); return g; };
+  const slab = (w, r, d) => { const g = new THREE.ExtrudeGeometry(rounded(w, w, r), { depth: d, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2, curveSegments: 6 }); g.center(); g.rotateX(-Math.PI / 2); return g; };
 
-  if (MODEL_URL) {
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(MODEL_URL);
-    const obj = gltf.scene, box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-    obj.scale.setScalar(3.4 / Math.max(size.x, size.y, size.z));
-    box.setFromObject(obj); obj.position.sub(box.getCenter(new THREE.Vector3()));
-    chip.add(obj);
-  } else {
-    // substrate (the green/dark board) and metal heat spreader
-    chip.add(new THREE.Mesh(slab(3.2, 0.18, 0.2), mSub));
-    const lid = new THREE.Mesh(slab(2.0, 0.14, 0.14), mMetal); lid.position.y = 0.23; chip.add(lid);
+  chip.add(new THREE.Mesh(slab(3.2, .18, .2), mSub));
+  const lid = new THREE.Mesh(slab(2.0, .14, .14), mMetal); lid.position.y = .23; chip.add(lid);
+  try { await document.fonts.load('800 200px Sora'); } catch (e) {}
+  const lc = document.createElement('canvas'); lc.width = lc.height = 512; const cx = lc.getContext('2d');
+  cx.fillStyle = 'rgba(40,44,52,.88)'; cx.textAlign = 'center';
+  cx.font = '800 190px Sora, system-ui, sans-serif'; cx.fillText('JA', 256, 290);
+  cx.font = '600 40px Inter, system-ui, sans-serif'; cx.fillText('CSS · NC II', 256, 360);
+  cx.font = '500 30px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(40,44,52,.55)'; cx.fillText('WEB + IT · PH', 256, 410);
+  const tex = new THREE.CanvasTexture(lc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const mLabel = M({ map: tex, transparent: true, roughness: .5, metalness: .2 });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), mLabel); label.rotation.x = -Math.PI / 2; label.position.y = .336; chip.add(label);
 
-    // engraved label drawn on a canvas
-    try { await document.fonts.load('800 200px Sora'); } catch (e) {}
-    const lc = document.createElement('canvas'); lc.width = lc.height = 512; const cx = lc.getContext('2d');
-    cx.fillStyle = 'rgba(40,44,52,.88)'; cx.textAlign = 'center';
-    cx.font = '800 190px Sora, system-ui, sans-serif'; cx.fillText('JA', 256, 290);
-    cx.font = '600 40px Inter, system-ui, sans-serif'; cx.fillText('CSS · NC II', 256, 360);
-    cx.font = '500 30px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(40,44,52,.55)'; cx.fillText('WEB + IT · PH', 256, 410);
-    const tex = new THREE.CanvasTexture(lc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, metalness: 0.2 }));
-    label.rotation.x = -Math.PI / 2; label.position.y = 0.336; chip.add(label);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  const N = 14, span = 2.6, step = span / (N - 1);
+  const pads = new THREE.InstancedMesh(new THREE.BoxGeometry(.08, .02, .22), mGold, N * 4);
+  const trs = new THREE.InstancedMesh(new THREE.BoxGeometry(.022, .012, .3), mGold, N * 4);
+  let k = 0;
+  for (let s = 0; s < 4; s++) { q.setFromAxisAngle(up, s * Math.PI / 2);
+    for (let i = 0; i < N; i++) { const o = -span / 2 + i * step;
+      m4.compose(new THREE.Vector3(o, .13, 1.42).applyQuaternion(q), q, one); pads.setMatrixAt(k, m4);
+      m4.compose(new THREE.Vector3(o * .72, .128, 1.18).applyQuaternion(q), q, one); trs.setMatrixAt(k, m4); k++; } }
+  chip.add(pads, trs);
+  const pinPos = [], GP = 13, gap = 2.6 / (GP - 1);
+  for (let i = 0; i < GP; i++) for (let j = 0; j < GP; j++) { if (Math.abs(i - 6) < 3 && Math.abs(j - 6) < 3) continue; pinPos.push([-1.3 + i * gap, -1.3 + j * gap]); }
+  const pins = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .035, .2, 8), mGold, pinPos.length);
+  pinPos.forEach(([x, z], i) => { m4.makeTranslation(x, -.24, z); pins.setMatrixAt(i, m4); }); chip.add(pins);
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(.14, .03, .14), mAccent); mark.position.set(-1.38, .13, -1.38); chip.add(mark);
 
-    // gold contact pads and traces along the four edges
-    const N = 14, span = 2.6, step = span / (N - 1);
-    const pads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.02, 0.22), mGold, N * 4);
-    const traces = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.012, 0.3), mGold, N * 4);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-    let k = 0;
-    for (let s = 0; s < 4; s++) {
-      q.setFromAxisAngle(up, s * Math.PI / 2);
-      for (let i = 0; i < N; i++) {
-        const o = -span / 2 + i * step;
-        m4.compose(new THREE.Vector3(o, 0.13, 1.42).applyQuaternion(q), q, one); pads.setMatrixAt(k, m4);
-        m4.compose(new THREE.Vector3(o * 0.72, 0.128, 1.18).applyQuaternion(q), q, one); traces.setMatrixAt(k, m4); k++;
-      }
-    }
-    chip.add(pads, traces);
+  const ring = new THREE.Group(); ring.rotation.set(1.15, 0, .25); rig.add(ring);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xe2552b, transparent: true, opacity: .35 });
+  ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.75, .008, 6, 128), ringMat));
+  const orbit = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12), mAccent); ring.add(m); return m; });
 
-    // pin grid underneath (visible when you flip it)
-    const pinGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G = 13, gap = 2.6 / (G - 1), pinPos = [];
-    for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { if (Math.abs(i - 6) < 3 && Math.abs(j - 6) < 3) continue; pinPos.push([-1.3 + i * gap, -1.3 + j * gap]); }
-    const pins = new THREE.InstancedMesh(pinGeo, mGold, pinPos.length);
-    pinPos.forEach(([x, z], i) => { m4.makeTranslation(x, -0.24, z); pins.setMatrixAt(i, m4); });
-    chip.add(pins);
-
-    // pin-1 marker
-    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.14), mAccent); mark.position.set(-1.38, 0.13, -1.38); chip.add(mark);
-  }
-
-  // orbit ring with "data packets"
-  const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.25); rootG.add(ring);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xe2552b, transparent: true, opacity: 0.35 });
-  ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.008, 6, 128), ringMat));
-  const packets = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), mAccent); ring.add(m); return m; });
-
-  // soft contact shadow
   const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sx = sc.getContext('2d');
   const gr = sx.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
   const shadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false });
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -2.1; scene.add(shadow);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -2.1; rig.add(shadow);
+  const chipMats = [mSub, mMetal, mGold, mAccent, mLabel];
+  let chipAlpha = 1;
+  const setChipAlpha = a => { if (Math.abs(a - chipAlpha) < .002) return; chipAlpha = a;
+    chipMats.forEach(m => { const t = a < .999 || m === mLabel; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = a; }); };
 
-  // theme reaction
+  /* ---------------- the circuit board ---------------- */
+  const G = .32, TW = 26, TH = 16;                                  // grid step, tile width/height (tiles repeat vertically)
+  let seed = 20240528; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, RI = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const D8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const linePos = [], padPts = [], paths = [];
+  const addSeg = (a, b) => linePos.push(a[0], a[1], 0, b[0], b[1], 0);
+  const trace = (x, y, dir, steps) => {                             // PCB-style trace: straight runs with 45° jogs
+    const pts = [[x, y]]; let px = x, py = y, left = steps;
+    while (left > 0) {
+      const run = Math.min(left, RI(2, 6)); px += D8[dir][0] * G * run; py += D8[dir][1] * G * run; pts.push([px, py]); left -= run;
+      if (Math.abs(px) > TW / 2 || Math.abs(py) > TH / 2 || left <= 0) break;
+      dir = (dir + (R() < .5 ? 1 : 7)) % 8; const run2 = RI(1, 2); px += D8[dir][0] * G * run2; py += D8[dir][1] * G * run2; pts.push([px, py]); left -= run2;
+      dir = (dir + (R() < .5 ? 1 : 7)) % 8;
+    }
+    for (let i = 1; i < pts.length; i++) addSeg(pts[i - 1], pts[i]);
+    padPts.push(pts[pts.length - 1]); paths.push(pts);
+  };
+  for (let i = 0; i < 12; i++) {                                    // little IC chips with traces coming off their pins
+    const w = G * RI(3, 7), h = G * RI(2, 4), x = Math.round((R() - .5) * (TW - 4) / G) * G, y = Math.round((R() - .5) * (TH - 3) / G) * G;
+    const c = [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
+    for (let j = 0; j < 4; j++) addSeg(c[j], c[(j + 1) % 4]);
+    const n = Math.round(w / G) - 1;
+    for (let j = 1; j <= n; j++) { const px = x - w / 2 + j * G; trace(px, y + h / 2, 2, RI(5, 18)); trace(px, y - h / 2, 6, RI(5, 18)); }
+  }
+  for (let i = 0; i < 70; i++) { const x = Math.round((R() - .5) * TW / G) * G, y = Math.round((R() - .5) * TH / G) * G; padPts.push([x, y]); trace(x, y, RI(0, 3) * 2, RI(5, 22)); }
+
+  const fieldU = { uBase: { value: new THREE.Color() }, uHot: { value: new THREE.Color() }, uMouse: { value: new THREE.Vector2() }, uRad: { value: 1.7 }, uOp: { value: 0 }, uLo: { value: .35 } };
+  const fieldMat = new THREE.ShaderMaterial({
+    uniforms: fieldU, transparent: true, depthWrite: false,
+    vertexShader: `varying vec3 vW;
+      void main(){ vec4 p = vec4(position,1.0);
+      #ifdef USE_INSTANCING
+        p = instanceMatrix * p;
+      #endif
+      vec4 w = modelMatrix * p; vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uBase, uHot; uniform vec2 uMouse; uniform float uRad, uOp, uLo; varying vec3 vW;
+      void main(){ float k = 1.0 - smoothstep(0.0, uRad, distance(vW.xy, uMouse));
+        gl_FragColor = vec4(mix(uBase, uHot, k), uOp * (uLo + (1.0 - uLo) * k));
+        #include <colorspace_fragment>
+      }`
+  });
+  const lineGeo = new THREE.BufferGeometry(); lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+  const padGeo = new THREE.CircleGeometry(.06, 10);
+
+  // data packets running along the traces
+  const dot = document.createElement('canvas'); dot.width = dot.height = 64; const dx = dot.getContext('2d');
+  const dg = dx.createRadialGradient(32, 32, 0, 32, 32, 32); dg.addColorStop(0, 'rgba(255,255,255,1)'); dg.addColorStop(.35, 'rgba(255,255,255,.9)'); dg.addColorStop(1, 'rgba(255,255,255,0)');
+  dx.fillStyle = dg; dx.fillRect(0, 0, 64, 64);
+  const pktMat = new THREE.PointsMaterial({ size: .16, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, color: 0xe2552b });
+  const longPaths = paths.map(p => { const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, L, total: L[L.length - 1] }; }).filter(o => o.total > 1.6);
+  const NP = 46, pkt = [], pktArr = new Float32Array(NP * 3);
+  const pick = () => ({ path: longPaths[Math.floor(R() * longPaths.length)], t: 0, v: .7 + R() * .9 });
+  for (let i = 0; i < NP; i++) { const o = pick(); o.t = R() * o.path.total; pkt.push(o); }
+  const pktGeo = new THREE.BufferGeometry(); pktGeo.setAttribute('position', new THREE.BufferAttribute(pktArr, 3));
+  const stepPackets = dt => { for (let i = 0; i < NP; i++) { let o = pkt[i]; o.t += dt * o.v;
+      if (o.t >= o.path.total) { o = pkt[i] = pick(); }
+      const { p, L } = o.path; let j = 1; while (j < L.length - 1 && L[j] < o.t) j++;
+      const f = (o.t - L[j - 1]) / Math.max(1e-6, L[j] - L[j - 1]);
+      pktArr[i * 3] = p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f; pktArr[i * 3 + 1] = p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f; pktArr[i * 3 + 2] = .01; }
+    pktGeo.attributes.position.needsUpdate = true; };
+
+  const field = new THREE.Group(); field.position.z = FZ; scene.add(field);
+  const tiles = [0, 1, 2].map(() => {                               // three copies stacked so the board never runs out
+    const g = new THREE.Group();
+    const ls = new THREE.LineSegments(lineGeo, fieldMat);
+    const pm = new THREE.InstancedMesh(padGeo, fieldMat, padPts.length);
+    padPts.forEach((p, i) => { m4.makeTranslation(p[0], p[1], 0); pm.setMatrixAt(i, m4); });
+    const pts = new THREE.Points(pktGeo, pktMat);
+    [ls, pm, pts].forEach(o => { o.frustumCulled = false; g.add(o); });
+    field.add(g); return g;
+  });
+
+  /* ---------------- theme ---------------- */
+  let fieldPeak = 1;
   const applyTheme = () => { const dark = document.documentElement.dataset.theme === 'dark';
-    mSub.color.set(dark ? 0x2a3242 : 0x1c2230); shadowMat.opacity = dark ? 0.9 : 0.6; key.intensity = dark ? 1.1 : 1.3; renderer.toneMappingExposure = dark ? 1.15 : 1.05; };
+    mSub.color.set(dark ? 0x2a3242 : 0x1c2230); shadowMat.opacity = dark ? .9 : .6; key.intensity = dark ? 1.1 : 1.3;
+    renderer.toneMappingExposure = dark ? 1.15 : 1.05;
+    fieldU.uBase.value.set(dark ? 0x3a4152 : 0xb3aa9d); fieldU.uHot.value.set(dark ? 0xff6a3d : 0xe2552b); fieldU.uLo.value = dark ? .42 : .38;
+    fieldPeak = dark ? 1 : .85;
+    pktMat.color.set(dark ? 0xff7a4d : 0xe2552b); pktMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending; pktMat.needsUpdate = true; };
   addEventListener('themechange', applyTheme); applyTheme();
 
-  // ---------- interaction ----------
+  /* ---------------- interaction ---------------- */
   let rx = 0, ry = 0, vx = 0, vy = 0, dragging = false, lx = 0, ly = 0, lastTouch = -9999;
-  let mx = 0, my = 0, tmx = 0, tmy = 0;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let mx = 0, my = 0, tmx = 0, tmy = 0, hasMouse = false;
   const touched = () => { lastTouch = performance.now(); stage.classList.add('touched'); };
-
-  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; vx = vy = 0; canvas.setPointerCapture(e.pointerId); stage.classList.add('dragging'); touched(); });
-  canvas.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-    vy = dx * 0.009; vx = e.pointerType === 'touch' ? 0 : dy * 0.007;   // on touch, vertical swipes scroll the page
-    ry += vy; rx = clamp(rx + vx, -1.2, 1.2); touched();
-  });
+  stage.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; vx = vy = 0; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); touched(); });
+  stage.addEventListener('pointermove', e => { if (!dragging) return;
+    const ddx = e.clientX - lx, ddy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    vy = ddx * .009; vx = e.pointerType === 'touch' ? 0 : ddy * .007; ry += vy; rx = clamp(rx + vx, -1.2, 1.2); touched(); });
   const endDrag = () => { dragging = false; stage.classList.remove('dragging'); };
-  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-  stage.addEventListener('keydown', e => {
-    const m = { ArrowLeft: [0, -0.08], ArrowRight: [0, 0.08], ArrowUp: [-0.06, 0], ArrowDown: [0.06, 0] }[e.key];
-    if (m) { e.preventDefault(); vx += m[0]; vy += m[1]; touched(); }
-  });
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; hasMouse = true; tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  stage.addEventListener('keydown', e => { const m = { ArrowLeft: [0, -.08], ArrowRight: [0, .08], ArrowUp: [-.06, 0], ArrowDown: [.06, 0] }[e.key];
+    if (m) { e.preventDefault(); vx += m[0]; vy += m[1]; touched(); } });
 
-  // ---------- sizing ----------
-  const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.position.z = w / h < 0.95 ? 12.5 : 10; camera.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
 
-  // ---------- render loop: runs only while the hero is on screen and the tab is visible ----------
-  const hero = document.getElementById('top');
-  const clock = new THREE.Clock();
-  let running = false, onScreen = true, raf = 0;
+  // screen point -> world point on a flat plane at depth z
+  const v3 = new THREE.Vector3(), dir = new THREE.Vector3();
+  const toPlane = (nx, ny, z, out) => { v3.set(nx, ny, .5).unproject(camera); dir.copy(v3).sub(camera.position).normalize();
+    return out.copy(camera.position).addScaledVector(dir, (z - camera.position.z) / dir.z); };
+
+  /* ---------------- render loop ---------------- */
+  const hero = document.getElementById('top'), dive = document.getElementById('dive');
+  const anchor = new THREE.Vector3(), mid = new THREE.Vector3(), hot = new THREE.Vector3();
+  const clock = new THREE.Clock(); let raf = 0, running = false, acc = 0;
   const frame = () => {
-    if (!running) return;
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-    if (!dragging) {
-      ry += vy; rx = clamp(rx + vx, -1.2, 1.2); vy *= 0.94; vx *= 0.9;
-      if (performance.now() - lastTouch > 1800) { ry += dt * 0.28; rx *= 0.98; }   // idle spin, ease back level
-    }
-    mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
-    const p = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1);                  // 0 at top, 1 when hero scrolled away
-    chip.rotation.set(0.62 + rx + my * 0.18 + p * 1.1, -0.55 + ry + mx * 0.3 + p * 0.8, 0);
-    rootG.position.y = Math.sin(t * 1.1) * 0.08 + p * 1.6;
-    rootG.scale.setScalar(1 - p * 0.3);
-    ring.rotation.z = 0.25 + mx * 0.1;
-    packets.forEach((m, i) => { const a = t * 0.7 + i * (Math.PI * 2 / 3); m.position.set(Math.cos(a) * 2.75, Math.sin(a) * 2.75, 0); });
-    shadow.scale.setScalar(1 - p * 0.4 + Math.sin(t * 1.1) * -0.03);
+    if (!running) return; raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    // dive timing in pixels, so it waits for the hero text on any screen size
+    const H = hero.offsetHeight, V = innerHeight, sy = scrollY;
+    const A = Math.max(0, H - V * .75), B = H + V * .05, diveLen = H + V * .5;
+    const d = clamp(sy / Math.max(1, diveLen), 0, 1);
+    if (d >= 1) { acc += dt; if (acc < 1 / 30) return; acc = 0; }    // after the dive, 30 fps is plenty
+
+    if (!dragging) { ry += vy; rx = clamp(rx + vx, -1.2, 1.2); vy *= .94; vx *= .9;
+      if (performance.now() - lastTouch > 1800) { ry += dt * .28; rx *= .98; } }
+    mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+
+    const p1 = ease(seg(sy, A, B)), p2 = seg(sy, B, diveLen);
+    const camZ = CAM0 - 3.5 * p1 - 2.5 * ease(p2);
+    const boardY = -Math.max(0, sy - diveLen) * (2 * TAN * (camZ - FZ) / innerHeight) * .35;   // board drifts at 35% of page speed
+    camera.position.set(mx * .5, boardY - my * .35, camZ);
+    camera.rotation.set(-my * .03, -mx * .05, 0);
+    camera.updateMatrixWorld();
+
+    // chip: sits on the hero stage, then moves to the centre, faces you and flies past the camera
+    const r = stage.getBoundingClientRect();
+    toPlane(((r.left + r.width / 2 + mx * 14) / innerWidth) * 2 - 1, -(((r.top + r.height / 2 + my * 10) / innerHeight) * 2 - 1), 0, anchor);
+    toPlane(0, 0, 0, mid);
+    const fit = .86 * Math.min(r.width, r.height) / (innerHeight / (2 * TAN * CAM0)) / 5.8;
+    rig.scale.setScalar(fit);
+    rig.position.set(lerp(anchor.x, mid.x, p1), lerp(anchor.y, mid.y, p1) + Math.sin(t * 1.1) * .08 * (1 - p1), lerp(0, camZ + 2, Math.pow(p2, 2.2)));
+    rig.visible = rig.position.z < camZ - .6;
+    const faceY = Math.round((-.55 + ry) / (Math.PI * 2)) * Math.PI * 2;
+    chip.rotation.set(lerp(.62 + rx + my * .18, Math.PI / 2, p1), lerp(-.55 + ry + mx * .3, faceY, p1), 0);
+    const a = 1 - seg(p2, .4, .8);
+    setChipAlpha(a); ringMat.opacity = .35 * a; shadow.visible = p1 < .98; shadowMat.opacity = (document.documentElement.dataset.theme === 'dark' ? .9 : .6) * (1 - p1);
+    orbit.forEach((m, i) => { const ang = t * .7 + i * (Math.PI * 2 / 3); m.position.set(Math.cos(ang) * 2.75, Math.sin(ang) * 2.75, 0); });
+
+    // circuit board: faint behind the hero, full strength once you're "inside" the chip
+    fieldU.uOp.value = lerp(.55, 1, seg(d, .5, 1)) * fieldPeak;
+    pktMat.opacity = lerp(.35, .95, seg(d, .5, 1));
+    if (hasMouse) toPlane(mx, -my, FZ, hot);
+    else hot.set(camera.position.x + Math.sin(t * .4) * 3, camera.position.y + Math.sin(t * .27) * 1.8, FZ);   // phones: the glow wanders by itself
+    fieldU.uMouse.value.set(hot.x, hot.y);
+    const n = Math.round(camera.position.y / TH);
+    tiles.forEach((g, i) => { g.position.y = (n + i - 1) * TH; });
+    stepPackets(dt);
+
     renderer.render(scene, camera);
   };
-  const start = () => { if (running || !onScreen || document.hidden) return; running = true; clock.getDelta(); frame(); };
+  const start = () => { if (running || document.hidden) return; running = true; clock.getDelta(); frame(); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
-  new IntersectionObserver(es => { onScreen = es[0].isIntersecting; onScreen ? start() : stop(); }).observe(stage);
-  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
-  renderer.render(scene, camera);
-  stage.classList.add('ready');
   start();
+  canvas.classList.add('on');
+  stage.classList.add('ready');
 }
 </script>
 </body>
