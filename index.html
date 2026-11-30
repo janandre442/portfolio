@@ -242,9 +242,17 @@ main,footer{position:relative;z-index:1}
 
 /* ============ CONTACT ============ */
 .cgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
-.cinfo .rows{display:grid;gap:10px;margin-top:26px}
-.cinfo a.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;text-decoration:none;font-weight:600;font-size:15px}
-.cinfo a.row span{color:var(--mute);font-weight:400;font-size:14px;overflow-wrap:anywhere;text-align:right}
+.socials{display:flex;flex-wrap:wrap;gap:14px 18px;margin-top:26px}
+.soc{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--mute);min-width:64px}
+.soc .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;color:var(--ink);transition:transform .25s cubic-bezier(.3,1.5,.5,1),background-color .25s,color .25s,box-shadow .25s}
+.soc .ic svg{width:26px;height:26px}
+.soc .ic i{width:26px;height:26px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.soc:hover,.soc:focus-visible{color:var(--ink)}
+.soc:hover .ic,.soc:focus-visible .ic{transform:translateY(-4px) rotate(-4deg);background:var(--brand);color:#fff;box-shadow:0 12px 26px color-mix(in srgb,var(--brand) 40%,transparent)}
+.soc.gh{--brand:#24292f}
+[data-theme=dark] .soc.gh{--brand:#f0f2f5}
+[data-theme=dark] .soc.gh:hover .ic,[data-theme=dark] .soc.gh:focus-visible .ic{color:#15161a}
+.copied{font-size:13px;color:var(--mute);min-height:1.3em;margin-top:10px}
 .form{padding:clamp(18px,3vw,30px)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin-bottom:22px}
 .tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 14px/1.2 var(--body);cursor:pointer}
@@ -382,6 +390,9 @@ html.cursor-on #stage .hint{display:none}
   .navr .btn{display:none}
   #tout{height:240px;font-size:13px}
   .sg,.cb{padding:18px}
+  .socials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+  .soc{min-width:0;font-size:12px;text-align:center}
+  .soc .ic{width:56px;height:56px}
 }
 </style>
 </head>
@@ -545,7 +556,8 @@ html.cursor-on #stage .hint{display:none}
         <img src="assets/andre.webp" alt="" width="72" height="72" loading="lazy" onerror="this.outerHTML='&lt;span class=&quot;ph&quot;&gt;JA&lt;/span&gt;'">
         <div><b>Andre Babilonia</b><span>Web developer &amp; IT support · Philippines</span></div>
       </div>
-      <div class="rows" id="crows"></div>
+      <div class="socials" id="socials"></div>
+      <p class="copied" id="copied2" aria-live="polite"></p>
     </div>
     <div class="form glass reveal">
       <div class="tabs" role="tablist" aria-label="Contact options">
@@ -605,14 +617,13 @@ html.cursor-on #stage .hint{display:none}
 /* ---------- EDIT ME: your details ---------- */
 const SITE = {
   name: 'Jan Andre T. Babilonia',
-  email: 'andre.babilonia@example.com',      // TODO: your real email
+  email: 'janandre442@gmail.com',
   formspreeId: '',                           // TODO: e.g. 'xyzabcd' from formspree.io. Leave '' to use email (mailto) instead
-  links: [                                   // TODO: your real links
-    ['OnlineJobs.ph', 'View my profile', '#'],
-    ['GitHub', 'github.com/your-username', '#'],
-    ['LinkedIn', 'linkedin.com/in/your-name', '#'],
-    ['Facebook', 'facebook.com/your-page', '#']
-  ]
+  // Contact icons. Paste the full link (starting with https://) between the quotes.
+  // An icon with an empty link is hidden until you fill it in. The email icon uses the email above.
+  onlinejobs: 'https://www.onlinejobs.ph/jobseekers/info/3512310',
+  github: 'https://github.com/janandre442',
+  facebook: 'https://www.facebook.com/andre.babilonia.18/'
 };
 
 /* Projects. Categories: web, mobile, desktop, it.
@@ -738,7 +749,18 @@ $('#clist').innerHTML=CLIENTS.length
   :`<div class="first glass reveal"><div><h3>Now taking my first clients</h3><p>I'm building my client list. If you need a website, a small web app, or help keeping your computers and network running, your business can be one of the first here.</p></div><a class="btn pri" href="#contact">Start a project</a></div>`;
 
 /* ---- contact info ---- */
-$('#crows').innerHTML=[['Email',SITE.email,'mailto:'+SITE.email],...SITE.links].map(([k,v,h])=>`<a class="row glass" href="${esc(h)}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(k)}<span>${esc(v)}</span></a>`).join('');
+/* contact icons: Email and OnlineJobs.ph are simple drawn icons; GitHub and Facebook use the Simple Icons set (CC0) */
+const SI=n=>`<i style="--m:url('https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${n}.svg')" aria-hidden="true"></i>`;
+const SOCIALS=[
+  {name:'Email',cls:'mail',brand:'var(--accent)',href:SITE.email?'mailto:'+SITE.email:'',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'},
+  {name:'OnlineJobs.ph',cls:'oj',brand:'#1c64f2',href:SITE.onlinejobs,icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M11 12.5v2h2v-2"/></svg>'},
+  {name:'GitHub',cls:'gh',brand:'',href:SITE.github,icon:SI('github')},
+  {name:'Facebook',cls:'fb',brand:'#1877f2',href:SITE.facebook,icon:SI('facebook')}
+].filter(x=>/^(https?:|mailto:)/.test(x.href||''));
+$('#socials').innerHTML=SOCIALS.map(x=>`<a class="soc ${x.cls}" href="${esc(x.href)}"${x.href.startsWith('http')?' target="_blank" rel="noopener"':''} aria-label="${esc(x.name)}"${x.brand?` style="--brand:${x.brand}"`:''}><span class="ic glass">${x.icon}</span>${esc(x.name)}</a>`).join('');
+// the email icon also copies the address, for visitors without an email app
+const mailA=$('#socials .mail');
+if(mailA)mailA.addEventListener('click',()=>{try{navigator.clipboard.writeText(SITE.email).then(()=>{$('#copied2').textContent=`Copied ${SITE.email}`},()=>{})}catch(e){}});
 $('#yr').textContent=new Date().getFullYear();
 
 /* ---- booking: Philippine time slots ---- */
@@ -816,7 +838,7 @@ const CMDS={
   skills:()=>STACK.flatMap(g=>[`${g.name} [${g.level}]`,'  '+g.items.join(', ')]),
   projects:()=>[...SHOWN.map((p,i)=>`  ${String(i+1).padStart(2,' ')}. ${p.title}  (${CATS[p.cat]})${p.client?'  live client site':''}${p.sample?'  *sample':''}`),...SHOWN.filter(p=>p.link).map(p=>`  ${p.title}: ${p.link}`),'More projects coming soon.'],
   cert:()=>['National Certificate II: Computer Systems Servicing','Issued by TESDA, Philippines','Valid: May 28, 2024 to May 27, 2029'],
-  contact:()=>[`email     ${SITE.email}`,...SITE.links.map(([k,v])=>`${k.toLowerCase().padEnd(9,' ')} ${v}`),'Type "hire" to book a call.'],
+  contact:()=>[`email       ${SITE.email}`,...(SITE.onlinejobs?[`onlinejobs  ${SITE.onlinejobs}`]:[]),...(SITE.github?[`github      ${SITE.github}`]:[]),...(SITE.facebook?[`facebook    ${SITE.facebook}`]:[]),'Type "hire" to book a call.'],
   hire:()=>{setTimeout(()=>goTo('contact'),250);return['Opening the booking form…']},
   theme:()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);return[`Theme set to ${t}.`]},
   date:()=>[phNow().toLocaleString('en-US',{weekday:'long',hour:'numeric',minute:'2-digit'})+' in the Philippines (GMT+8)'],
