@@ -299,8 +299,29 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
 .badge.client{background:var(--accent);color:var(--on-accent)}
 .plinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .plinks a{min-height:40px;padding:0 16px;font-size:14px}
-.pc.feat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-.pc.feat .thumb{aspect-ratio:auto;min-height:300px;border-bottom:0;border-right:1px solid var(--line)}
+.pc.feat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);position:relative;overflow:visible;background:none;border:0;box-shadow:none;--e:1;--g:0}
+.pc.feat:hover{transform:none}
+/* each half is its own panel; the inner corners close up as they connect */
+.pc.feat .thumb{aspect-ratio:auto;min-height:300px;overflow:hidden;border:1px solid var(--line);border-right:0;box-shadow:var(--shadow);
+  border-radius:var(--r) calc(var(--r) * (1 - var(--e))) calc(var(--r) * (1 - var(--e))) var(--r)}
+.pc.feat .pb{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  border-radius:calc(var(--r) * (1 - var(--e))) var(--r) var(--r) calc(var(--r) * (1 - var(--e)))}
+/* the seam flashes orange the moment the panels connect */
+.pc.feat .thumb::after{content:"";position:absolute;z-index:3;right:0;top:0;bottom:0;width:3px;background:var(--accent);box-shadow:0 0 22px 6px var(--accent);opacity:var(--g);pointer-events:none}
+.feat-stage{position:relative;margin-bottom:28px;overflow-x:clip}
+.feat-pin{position:relative}
+/* scroll-driven version (JS on, motion allowed) */
+.js-scrub .pc.feat{perspective:1600px}
+.js-scrub .pc.feat .thumb,.js-scrub .pc.feat .pb{will-change:transform,opacity;opacity:calc(.2 + var(--e) * .8)}
+.js-scrub .pc.feat .thumb{transform-origin:right center;transform:translate3d(calc((1 - var(--e)) * -34vw),0,0) rotateY(calc((1 - var(--e)) * 26deg)) scale(calc(.88 + var(--e) * .12))}
+.js-scrub .pc.feat .pb{transform-origin:left center;transform:translate3d(calc((1 - var(--e)) * 34vw),0,0) rotateY(calc((1 - var(--e)) * -26deg)) scale(calc(.88 + var(--e) * .12))}
+.js-scrub .pc.feat .pb>*{--t:clamp(0,calc((var(--e) - .62 - var(--k) * .06) * 7),1);opacity:var(--t);transform:translateY(calc((1 - var(--t)) * 18px))}
+.js-scrub .pc.feat .pb>:nth-child(1){--k:0}.js-scrub .pc.feat .pb>:nth-child(2){--k:1}.js-scrub .pc.feat .pb>:nth-child(3){--k:2}.js-scrub .pc.feat .pb>:nth-child(4){--k:3}.js-scrub .pc.feat .pb>:nth-child(5){--k:4}
+.js-scrub .pc.feat .thumb .badge{opacity:clamp(0,calc((var(--e) - .9) * 10),1)}
+@media (min-width:901px){
+  .js-scrub .feat-stage{height:210vh;margin-bottom:0}
+  .js-scrub .feat-pin{position:sticky;top:0;height:100vh;display:grid;align-items:center;padding-top:68px}
+}
 .pc.feat .thumb img{object-fit:contain;object-position:center}
 .pc.feat .pb{padding:clamp(20px,3vw,34px);justify-content:center}
 .pc.feat h3{font-size:clamp(22px,2.6vw,30px)}
@@ -318,8 +339,6 @@ img.logo{object-fit:cover;border-radius:50%;padding:0;border:2px solid var(--acc
 .js .reveal .chip{opacity:0;transform:translateY(8px) scale(.9);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*40ms + var(--d,0ms) + 260ms)}
 .js .reveal.in .chip{opacity:1;transform:none}
 /* featured screenshot wipes in */
-.js .pc.feat .thumb img{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1) .25s}
-.js .pc.feat.in .thumb img{clip-path:inset(0 0 0 0)}
 /* timeline draws itself while scrolling */
 .js .tl::before{transform-origin:top;transform:scaleY(var(--tl,0))}
 /* section dot pings when it appears */
@@ -364,7 +383,6 @@ html.cursor-on #stage .hint{display:none}
 
 @media (prefers-reduced-motion:reduce){
   .js .split .w>span,.js .reveal .chip{transform:none;opacity:1;transition:none}
-  .js .pc.feat .thumb img{clip-path:none;transition:none}
   .js .tl::before{transform:none}
   .head.in .kicker::before{animation:none}
   body::before{transform:none}
@@ -379,7 +397,11 @@ html.cursor-on #stage .hint{display:none}
   .cert .art{border-right:0;border-bottom:1px solid var(--line)}
   .comp{grid-template-columns:minmax(0,1fr)}
   .pc.feat{grid-template-columns:minmax(0,1fr)}
-  .pc.feat .thumb{aspect-ratio:16/9;min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .pc.feat .thumb{aspect-ratio:16/9;min-height:0;border-right:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) calc(var(--r) * (1 - var(--e))) calc(var(--r) * (1 - var(--e)))}
+  .pc.feat .pb{border-radius:calc(var(--r) * (1 - var(--e))) calc(var(--r) * (1 - var(--e))) var(--r) var(--r)}
+  .pc.feat .thumb::after{top:auto;left:0;width:auto;height:3px}
+  .js-scrub .pc.feat .thumb{transform-origin:center bottom}
+  .js-scrub .pc.feat .pb{transform-origin:center top}
 }
 @media (max-width:600px){
   .glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -474,6 +496,7 @@ html.cursor-on #stage .hint{display:none}
       <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
     </div>
     <p class="note reveal" id="pnote"></p>
+    <div class="feat-stage" id="featStage"><div class="feat-pin"><div id="featSlot"></div></div></div>
     <div class="grid" id="pgrid"></div>
   </div>
 </section>
@@ -726,9 +749,12 @@ const card=(p,n=0)=>{const safe=/^https?:\/\//.test(p.link||'')?p.link:'';
   const media=p.img?`<img src="${esc(p.img)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" decoding="async">`:thumb(p.cat);
   const tag=p.sample?'<span class="badge">Sample</span>':p.client?'<span class="badge client">Client project</span>':'';
   const bg=/^#[0-9a-f]{3,8}$/i.test(p.bg||'')?` style="background:${p.bg}"`:'';
-  return `<article class="pc glass reveal tilt${p.featured?' feat':''}" style="--d:${n%3*110}ms"><div class="thumb"${bg}>${media}${tag}</div><div class="pb"><p class="tag">${esc(CATS[p.cat]||p.cat)}${p.client?' · Live for a real client':''}</p><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="chips">${p.tech.map((t,i)=>`<span class="chip" style="--i:${i}">${badge(t)}${esc(t)}</span>`).join('')}</div>${safe?`<div class="plinks"><a class="btn pri" href="${esc(safe)}" target="_blank" rel="noopener">Visit live site ↗</a></div>`:''}</div></article>`};
+  const cls=p.featured?'pc feat':'pc glass reveal tilt';
+  return `<article class="${cls}" style="--d:${n%3*110}ms"><div class="thumb"${bg}>${media}${tag}</div><div class="pb"><p class="tag">${esc(CATS[p.cat]||p.cat)}${p.client?' · Live for a real client':''}</p><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><div class="chips">${p.tech.map((t,i)=>`<span class="chip" style="--i:${i}">${badge(t)}${esc(t)}</span>`).join('')}</div>${safe?`<div class="plinks"><a class="btn pri" href="${esc(safe)}" target="_blank" rel="noopener">Visit live site ↗</a></div>`:''}</div></article>`};
 const drawProjects=()=>{const list=SHOWN.filter(p=>cat==='all'||p.cat===cat);
-  $('#pgrid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">No projects in this category yet.</p>';
+  const feat=list.find(p=>p.featured),rest=list.filter(p=>p!==feat);
+  $('#featSlot').innerHTML=feat?card(feat):'';$('#featStage').hidden=!feat;
+  $('#pgrid').innerHTML=rest.length?rest.map((p,n)=>card(p,n)).join(''):(feat?'':'<p class="empty">No projects in this category yet.</p>');$('#pgrid').hidden=!rest.length&&!!feat;
   const samples=SHOWN.filter(p=>p.sample).length;
   $('#pnote').textContent=samples?`${samples} of these are sample cards. Replace them with real projects before sharing.`:'';$('#pnote').hidden=!samples;
   watch()};
@@ -892,7 +918,24 @@ const onScrollFx=()=>{ticking=false;const mid=innerHeight*.45;
   nodes.forEach((n,i)=>n.classList.toggle('on',i<=k||atEnd));
   // timeline line grows as you scroll past it
   if(!reduce){const r=tlEl.getBoundingClientRect();tlEl.style.setProperty('--tl',Math.min(1,Math.max(0,(innerHeight*.75-r.top)/r.height)).toFixed(3))}
-  if(!reduce)document.body.style.setProperty('--sy',Math.round(scrollY))};
+  if(!reduce)document.body.style.setProperty('--sy',Math.round(scrollY));
+  splitFx()};
+/* cinematic split-screen: the two halves of the featured project slide together as you scroll */
+if(!reduce)root.classList.add('js-scrub');
+const ease3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,sg=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+const wide=matchMedia('(min-width: 901px)');
+function splitFx(){
+  if(reduce)return;const stg=$('#featStage'),c=$('#featSlot .pc.feat');if(!c||stg.hidden)return;
+  let p;
+  // desktop: starts as the section comes into view, panels meet while it's pinned, then it holds briefly
+  const span=r=>innerHeight*.55+Math.max(1,r.height-innerHeight);
+  if(wide.matches){const r=stg.getBoundingClientRect();p=sg(innerHeight*.55-r.top,0,span(r)*.78)}
+  else{const r=c.getBoundingClientRect();p=sg(innerHeight-r.top,innerHeight*.08,innerHeight*.8)}                      // phones: meet as the card reaches the upper third
+  const e=ease3(p);c.style.setProperty('--e',e.toFixed(4));
+  // glow flashes at the moment of connecting, then fades
+  if(wide.matches){const r=stg.getBoundingClientRect(),q=sg(innerHeight*.55-r.top,0,span(r));c.style.setProperty('--g',(sg(q,.7,.78)*(1-sg(q,.82,.98))).toFixed(3))}
+  else{const r=c.getBoundingClientRect(),q=(innerHeight-r.top)/innerHeight;c.style.setProperty('--g',(sg(q,.74,.8)*(1-sg(q,.84,1.05))).toFixed(3))}
+}
 const reqFx=()=>{if(!ticking){ticking=true;requestAnimationFrame(onScrollFx)}};
 addEventListener('scroll',reqFx,{passive:true});addEventListener('resize',reqFx);onScrollFx();
 
