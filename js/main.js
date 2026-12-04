@@ -41,8 +41,14 @@ const navObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){na
 ['projects','experience','stack','certs','clients','contact'].forEach(id=>navObs.observe(document.getElementById(id)));
 
 /* ---- tool badges ---- */
-const BRAND={HTML:['5','#e44d26','#fff'],CSS:['3','#264de4','#fff'],JavaScript:['JS','#f7df1e','#111'],Firebase:['Fb','#ffca28','#111'],Flutter:['Fl','#02569b','#fff'],Dart:['Da','#0175c2','#fff'],'C#':['C#','#68217a','#fff'],'C++':['C++','#00599c','#fff'],Python:['Py','#3776ab','#ffd43b'],SQLite:['SQL','#0f5a78','#fff'],Git:['Git','#f05032','#fff'],GitHub:['GH','#24292f','#fff'],ChatGPT:['AI','#10a37f','#fff'],Claude:['Cl','#d97757','#fff'],Gemini:['Ge','#4285f4','#fff']};
-const badge=n=>{const b=BRAND[n];return b?`<span class="mono" style="background:${b[1]};color:${b[2]}" aria-hidden="true">${b[0]}</span>`:''};
+/* real tool logos. Full-colour logos from Devicon; GitHub, ChatGPT, Claude and Gemini from Simple Icons,
+   tinted with their brand colour (GitHub and ChatGPT follow the text colour so they work in dark mode) */
+const DEVICON='https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/', SIMPLE='https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/';
+const maskImg=u=>`-webkit-mask-image:url('${u}');mask-image:url('${u}')`;
+const LOGO={HTML:'html5',CSS:'css3',JavaScript:'javascript',Firebase:'firebase',Flutter:'flutter',Dart:'dart','C#':'csharp','C++':'cplusplus',Python:'python',SQLite:'sqlite',Git:'git'};
+const TINT={GitHub:['github','currentColor'],ChatGPT:['openai','currentColor'],Claude:['claude','#D97757'],Gemini:['googlegemini','#8E75B2']};
+const badge=n=>LOGO[n]?`<img class="tlogo" src="${DEVICON}${LOGO[n]}/${LOGO[n]}-original.svg" alt="" width="18" height="18" loading="lazy" decoding="async">`
+  :TINT[n]?`<i class="tlogo" style="${maskImg(SIMPLE+TINT[n][0]+'.svg')};--c:${TINT[n][1]}" aria-hidden="true"></i>`:'';
 
 /* ---- projects ---- */
 const CATS={all:'All',web:'Web',mobile:'Mobile',desktop:'Desktop',it:'IT & hardware'};
@@ -86,8 +92,8 @@ $('#clist').innerHTML=CLIENTS.length
   :`<div class="first glass reveal"><div><h3>Now taking my first clients</h3><p>I'm building my client list. If you need a website, a small web app, or help keeping your computers and network running, your business can be one of the first here.</p></div><a class="btn pri" href="#contact">Start a project</a></div>`;
 
 /* ---- contact info ---- */
-/* contact icons: Email and OnlineJobs.ph are simple drawn icons; GitHub and Facebook use the Simple Icons set (CC0) */
-const SI=n=>`<i style="--m:url('https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${n}.svg')" aria-hidden="true"></i>`;
+/* contact icons: Email and OnlineJobs.ph are simple drawn icons; GitHub and Facebook use Simple Icons (CC0) */
+const SI=n=>`<i style="${maskImg(SIMPLE+n+'.svg')}" aria-hidden="true"></i>`;
 const SOCIALS=[
   {name:'Email',cls:'mail',brand:'var(--accent)',href:SITE.email?'mailto:'+SITE.email:'',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'},
   {name:'OnlineJobs.ph',cls:'oj',brand:'#1c64f2',href:SITE.onlinejobs,icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M11 12.5v2h2v-2"/></svg>'},
