@@ -1,0 +1,30 @@
+/* responsive.css: Tablet and phone layouts (keep this file last) */
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+  .hgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "bot"}
+  #stage{height:clamp(300px,80vw,440px);margin:18px 0}
+  .links{order:3;width:100%;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .stack,.cgrid,.cert{grid-template-columns:minmax(0,1fr)}
+  .cert .art{border-right:0;border-bottom:1px solid var(--line)}
+  .comp{grid-template-columns:minmax(0,1fr)}
+  .pc.feat{grid-template-columns:minmax(0,1fr)}
+  .pc.feat .thumb{aspect-ratio:16/9;min-height:0;border-right:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) calc(var(--r) * (1 - var(--e))) calc(var(--r) * (1 - var(--e)))}
+  .pc.feat .pb{border-radius:calc(var(--r) * (1 - var(--e))) calc(var(--r) * (1 - var(--e))) var(--r) var(--r)}
+  .pc.feat .thumb::after{top:auto;left:0;width:auto;height:3px}
+  .js-scrub .pc.feat .thumb{transform-origin:center bottom}
+  .js-scrub .pc.feat .pb{transform-origin:center top}
+}
+@media (max-width:600px){
+  .glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .hsub{font-size:17px}
+  .hstats{gap:8px}.hstats div{padding:12px}.hstats b{font-size:19px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navr .btn{display:none}
+  #tout{height:240px;font-size:13px}
+  .sg,.cb{padding:18px}
+  .socials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+  .soc{min-width:0;font-size:12px;text-align:center}
+  .soc .ic{width:56px;height:56px}
+}
